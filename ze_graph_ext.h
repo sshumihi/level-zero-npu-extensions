@@ -427,6 +427,7 @@ typedef struct _ze_graph_argument_properties_3_t
     char debug_friendly_name[ZE_MAX_GRAPH_ARGUMENT_NAME];   ///< [out] debug friendly name
     char associated_tensor_names[ZE_MAX_GRAPH_TENSOR_NAMES_SIZE][ZE_MAX_GRAPH_ARGUMENT_NAME]; ///< [out] tensor name array
     uint32_t associated_tensor_names_count;                 ///< [out] size of tensor name array
+    bool supports_dynamic_strides; ///< [out] indicates that tensor supports dynamic strides
 
 } ze_graph_argument_properties_3_t;
 
@@ -752,6 +753,26 @@ typedef ze_result_t (ZE_APICALL *ze_pfnGraphBuildLogDestroy_ext_t)(
     ze_graph_build_log_handle_t hGraphBuildLog      ///< [in][release] handle of graph log object to destroy
     );
 
+typedef enum _ze_graph_argument_user_properties_type_t {
+    ZE_GRAPH_ARGUMENT_USER_PROPERTY_TYPE_STRIDES = 0
+} ze_graph_argument_user_properties_type_t;
+
+typedef struct _ze_graph_argument_user_properties_header_t {
+    ze_graph_argument_user_properties_type_t stype;
+    void* pNext;
+} ze_graph_argument_user_properties_header_t;
+
+typedef struct _ze_graph_argument_user_properties_strides_t {
+    ze_graph_argument_user_properties_header_t header;
+    uint32_t userStrides[ZE_MAX_GRAPH_ARGUMENT_DIMENSIONS_SIZE];
+} ze_graph_argument_user_properties_strides_t;
+
+typedef ze_result_t (ZE_APICALL *ze_pfnGraphSetArgumentUserProperties_ext_t)(
+    ze_graph_handle_t hGraph,
+    uint32_t argIndex,
+    ze_graph_argument_user_properties_header_t* pGraphArgumentUserProperties
+);
+
 ///////////////////////////////////////////////////////////////////////////////
 /// @brief Table of Graph functions pointers
 typedef struct _ze_graph_dditable_ext_t
@@ -813,6 +834,7 @@ typedef struct _ze_graph_dditable_ext_t
     ze_pfnGraphBuildLogGetString_ext_2_t        pfnBuildLogGetString2;
     ze_pfnGraphBuildLogDestroy_ext_t            pfnBuildLogDestroy;
 
+    ze_pfnGraphSetArgumentUserProperties_ext_t pfnSetGraphUserProperties;
 } ze_graph_dditable_ext_t;
 
 ///////////////////////////////////////////////////////////////////////////////
